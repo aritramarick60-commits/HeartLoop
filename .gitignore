@@ -1,0 +1,25 @@
+# HeartLoop environment
+.env
+*.env.local
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+db.sqlite3
+venv/
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+staticfiles/
+media/
+
+# Node / Next.js / Expo
+node_modules/
+.next/
+out/
+.expo/
+dist/
+build/
+.DS_Store
+Thumbs.db
