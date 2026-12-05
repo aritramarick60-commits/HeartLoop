@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "HeartLoop",
+    "slug": "heartloop",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0b0b2b",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.heartloop.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0b0b2b"
+      },
+      "package": "com.heartloop.app"
+    }
+  }
+}
+
