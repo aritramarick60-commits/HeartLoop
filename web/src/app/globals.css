@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --hl-navy: #0b0b2b;
+  --hl-purple: #4c1d95;
+  --hl-pink: #ec4899;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #0b0b2b;
+  color: #f8fafc;
+  font-family: var(--font-poppins), var(--font-inter), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.hl-gradient-bg {
+  background: linear-gradient(-45deg, #0b0b2b, #1d1148, #4c1d95, #9d174d, #0b0b2b);
+  background-size: 350% 350%;
+  animation: gradientFlow 18s ease infinite;
+}
+
+.glass-card {
+  background: rgba(15, 16, 48, 0.62);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 50px rgba(4, 4, 24, 0.45);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-gradient-bg {
+    animation: none;
+    background-position: 50% 50%;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -37,10 +37,12 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework_simplejwt",
     "corsheaders",
-    # HeartLoop Phase 1 apps
+    # HeartLoop apps
     "apps.audit",
     "apps.accounts",
     "apps.verification",
+    "apps.profiles",
+    "apps.discovery",
 ]
 
 MIDDLEWARE = [
@@ -154,3 +156,11 @@ PRIVACY_HASH_SALT = env("PRIVACY_HASH_SALT", default="heartloop-dev-privacy-salt
 AGE_VERIFICATION_PROVIDER = env("AGE_VERIFICATION_PROVIDER")
 MIN_ADULT_AGE = 18
 DPDP_POLICY_VERSION = "2026.1"
+
+# S3-compatible media storage (optional in local dev; falls back cleanly when unset)
+S3_BUCKET_NAME = env("S3_BUCKET_NAME", default="")
+S3_ENDPOINT_URL = env("S3_ENDPOINT_URL", default="")
+S3_ACCESS_KEY_ID = env("S3_ACCESS_KEY_ID", default="")
+S3_SECRET_ACCESS_KEY = env("S3_SECRET_ACCESS_KEY", default="")
+S3_REGION_NAME = env("S3_REGION_NAME", default="ap-south-1")
+S3_PUBLIC_BASE_URL = env("S3_PUBLIC_BASE_URL", default="")
