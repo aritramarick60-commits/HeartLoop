@@ -27,6 +27,7 @@ ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
 
 # Application definition
 INSTALLED_APPS = [
+    "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -34,6 +35,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # Third-party apps
+    "channels",
     "rest_framework",
     "rest_framework_simplejwt",
     "corsheaders",
@@ -43,6 +45,9 @@ INSTALLED_APPS = [
     "apps.verification",
     "apps.profiles",
     "apps.discovery",
+    "apps.moderation",
+    "apps.notifications",
+    "apps.chat",
 ]
 
 MIDDLEWARE = [
@@ -164,3 +169,19 @@ S3_ACCESS_KEY_ID = env("S3_ACCESS_KEY_ID", default="")
 S3_SECRET_ACCESS_KEY = env("S3_SECRET_ACCESS_KEY", default="")
 S3_REGION_NAME = env("S3_REGION_NAME", default="ap-south-1")
 S3_PUBLIC_BASE_URL = env("S3_PUBLIC_BASE_URL", default="")
+
+# Django Channels + Redis (uses InMemoryChannelLayer when REDIS_URL is unset in local dev/tests)
+REDIS_URL = env("REDIS_URL", default="")
+if REDIS_URL:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {"hosts": [REDIS_URL]},
+        }
+    }
+else:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels.layers.InMemoryChannelLayer",
+        }
+    }

@@ -1,6 +1,9 @@
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
 
+export const WS_BASE =
+  process.env.NEXT_PUBLIC_WS_URL || "ws://127.0.0.1:8000";
+
 const ACCESS_KEY = "heartloop_access_token";
 const REFRESH_KEY = "heartloop_refresh_token";
 
@@ -168,4 +171,37 @@ export interface MatchItem {
   id: string;
   matched_at: string;
   partner: DiscoveryCardItem["profile"];
+}
+
+export interface ChatMessageItem {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  message_type: "text" | "voice_note" | "image";
+  body: string;
+  media_key: string;
+  media_url: string;
+  duration_seconds: number | null;
+  moderation_status: string;
+  moderation_reason: string;
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface ConversationItem {
+  id: string;
+  match_id: string;
+  partner: DiscoveryCardItem["profile"];
+  last_message: ChatMessageItem | null;
+  updated_at: string;
+}
+
+export interface NotificationItem {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  payload: Record<string, unknown>;
+  is_read: boolean;
+  created_at: string;
 }

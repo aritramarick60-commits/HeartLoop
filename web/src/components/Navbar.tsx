@@ -17,6 +17,8 @@ const PUBLIC_LINKS = [
 const APP_LINKS = [
   { href: "/discover", label: "Discover" },
   { href: "/matches", label: "Matches" },
+  { href: "/chat", label: "Chat" },
+  { href: "/notifications", label: "Alerts" },
   { href: "/profile", label: "Profile" },
 ];
 
@@ -49,6 +51,14 @@ export function Navbar() {
               {item.label}
             </Link>
           ))}
+          {user && ["moderator", "admin", "superadmin"].includes(user.role) && (
+            <Link
+              href="/admin"
+              className="text-sm font-semibold text-pink-300 transition hover:text-pink-200"
+            >
+              Admin
+            </Link>
+          )}
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">

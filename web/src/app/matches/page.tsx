@@ -95,6 +95,12 @@ export default function MatchesPage() {
               </div>
 
               <div className="mt-4 flex items-center justify-end gap-2">
+                <Link
+                  href="/chat"
+                  className="rounded-full bg-gradient-to-r from-purple-600 to-pink-500 px-4 py-1.5 text-xs font-semibold text-white"
+                >
+                  Chat
+                </Link>
                 <button
                   onClick={() => handleUnmatch(m.id)}
                   className="rounded-full border border-white/15 px-3.5 py-1.5 text-xs text-slate-300 transition hover:bg-white/10"

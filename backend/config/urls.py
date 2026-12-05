@@ -16,4 +16,8 @@ urlpatterns = [
     path("api/v1/verification/", include("apps.verification.urls")),
     path("api/v1/profiles/", include("apps.profiles.urls")),
     path("api/v1/discovery/", include("apps.discovery.urls")),
+    path("api/v1/chat/", include("apps.chat.urls")),
+    path("api/v1/notifications/", include("apps.notifications.urls")),
+    path("api/v1/safety/", include("apps.moderation.urls_safety")),
+    path("api/v1/admin-panel/", include("apps.moderation.urls_admin")),
 ]
