@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import { PageTransition, SkeletonCard } from "@/components/MotionPrimitives";
@@ -60,6 +61,14 @@ export default function NotificationsPage() {
                 )}
               </div>
               <p className="mt-1 text-xs text-slate-300">{item.body}</p>
+              {typeof item.payload?.call_id === "string" && (
+                <Link
+                  href={`/call/${item.payload.call_id}`}
+                  className="mt-2 inline-block rounded-full bg-gradient-to-r from-purple-600 to-pink-500 px-3.5 py-1 text-[11px] font-semibold text-white"
+                >
+                  Open Incoming Call
+                </Link>
+              )}
             </div>
           ))}
         </div>

@@ -205,3 +205,20 @@ export interface NotificationItem {
   is_read: boolean;
   created_at: string;
 }
+
+export interface CallSessionItem {
+  id: string;
+  match_id: string;
+  caller_id: string;
+  callee_id: string;
+  caller_name: string;
+  callee_name: string;
+  call_type: "voice" | "video";
+  status: "ringing" | "active" | "declined" | "missed" | "ended";
+  caller_consent: boolean;
+  callee_consent: boolean;
+  recording_allowed: boolean;
+  started_at: string | null;
+  ended_at: string | null;
+  end_reason: string;
+}

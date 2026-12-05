@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "apps.moderation",
     "apps.notifications",
     "apps.chat",
+    "apps.calls",
 ]
 
 MIDDLEWARE = [
@@ -185,3 +186,8 @@ else:
             "BACKEND": "channels.layers.InMemoryChannelLayer",
         }
     }
+
+# WebRTC TURN configuration (optional; STUN default is always provided)
+TURN_URLS = env.list("TURN_URLS", default=[])
+TURN_USERNAME = env("TURN_USERNAME", default="")
+TURN_CREDENTIAL = env("TURN_CREDENTIAL", default="")

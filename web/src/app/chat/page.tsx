@@ -1,12 +1,14 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Ban, Flag, Image as ImageIcon, Mic, Send } from "lucide-react";
+import { Ban, Flag, Image as ImageIcon, Mic, Phone, Send, Video } from "lucide-react";
 import { PageTransition, SkeletonCard } from "@/components/MotionPrimitives";
 import { useAuth } from "@/context/AuthContext";
 import {
   apiFetch,
+  CallSessionItem,
   ChatMessageItem,
   ConversationItem,
   getStoredTokens,
@@ -14,6 +16,7 @@ import {
 } from "@/lib/api";
 
 export default function ChatPage() {
+  const router = useRouter();
   const { user } = useAuth();
   const reduceMotion = useReducedMotion();
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
@@ -151,6 +154,19 @@ export default function ChatPage() {
     setStatusNotice("Safety report submitted to our moderation team.");
   };
 
+  const handleStartCall = async (callType: "voice" | "video") => {
+    if (!activeConv) return;
+    const call = await apiFetch<CallSessionItem>("/calls/initiate/", {
+      method: "POST",
+      body: JSON.stringify({
+        callee_user_id: activeConv.partner.user_id,
+        call_type: callType,
+        caller_consent: true,
+      }),
+    });
+    router.push(`/call/${call.id}`);
+  };
+
   if (loading) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-10">
@@ -217,6 +233,20 @@ export default function ChatPage() {
                     </p>
                   </div>
                   <div className="flex gap-2">
+                    <button
+                      onClick={() => handleStartCall("voice")}
+                      title="Free 1:1 voice call"
+                      className="glass-pill flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-emerald-200"
+                    >
+                      <Phone size={13} /> Voice
+                    </button>
+                    <button
+                      onClick={() => handleStartCall("video")}
+                      title="Free 1:1 video call"
+                      className="glass-pill flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-purple-200"
+                    >
+                      <Video size={13} /> Video
+                    </button>
                     <button
                       onClick={() => setReportModal(true)}
                       className="glass-pill flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-amber-200"
