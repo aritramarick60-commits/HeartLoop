@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import status
@@ -12,6 +12,7 @@ from apps.accounts.permissions import IsAdminWithMFA
 from apps.audit.models import AuditLog
 from apps.audit.services import log_audit_event
 from apps.discovery.models import Match
+from apps.group_calls.models import GroupCallRoom
 from apps.moderation.models import Suspension, UserBlock, UserReport
 from apps.moderation.serializers import (
     AdminAuditLogSerializer,
@@ -26,6 +27,7 @@ from apps.moderation.serializers import (
     UserReportSerializer,
     VerificationDecisionSerializer,
 )
+from apps.payments.models import Payment
 from apps.verification.models import AgeVerificationAttempt
 
 
@@ -114,6 +116,8 @@ class AdminAnalyticsView(APIView):
     permission_classes = [IsAdminWithMFA]
 
     def get(self, request):
+        now = timezone.now()
+        verified_payments = Payment.objects.filter(status=Payment.Status.VERIFIED)
         return Response(
             {
                 "total_users": User.objects.filter(deleted_at__isnull=True).count(),
@@ -124,6 +128,16 @@ class AdminAnalyticsView(APIView):
                 "active_matches": Match.objects.filter(is_active=True).count(),
                 "open_reports": UserReport.objects.filter(status=UserReport.Status.OPEN).count(),
                 "active_suspensions": Suspension.objects.filter(revoked_at__isnull=True).count(),
+                "group_calls": {
+                    "total_rooms": GroupCallRoom.objects.count(),
+                    "active_rooms": GroupCallRoom.objects.filter(
+                        status=GroupCallRoom.Status.ACTIVE,
+                        expires_at__gt=now,
+                    ).count(),
+                    "total_verified_payments": verified_payments.count(),
+                    "total_revenue_paise": verified_payments.aggregate(total=Sum("amount_paise"))["total"]
+                    or 0,
+                },
             },
             status=status.HTTP_200_OK,
         )

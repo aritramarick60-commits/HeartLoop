@@ -18,6 +18,7 @@ const APP_LINKS = [
   { href: "/discover", label: "Discover" },
   { href: "/matches", label: "Matches" },
   { href: "/chat", label: "Chat" },
+  { href: "/group-calls", label: "Group Connect" },
   { href: "/notifications", label: "Alerts" },
   { href: "/profile", label: "Profile" },
 ];

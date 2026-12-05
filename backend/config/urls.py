@@ -18,6 +18,8 @@ urlpatterns = [
     path("api/v1/discovery/", include("apps.discovery.urls")),
     path("api/v1/chat/", include("apps.chat.urls")),
     path("api/v1/calls/", include("apps.calls.urls")),
+    path("api/v1/payments/", include("apps.payments.urls")),
+    path("api/v1/group-calls/", include("apps.group_calls.urls")),
     path("api/v1/notifications/", include("apps.notifications.urls")),
     path("api/v1/safety/", include("apps.moderation.urls_safety")),
     path("api/v1/admin-panel/", include("apps.moderation.urls_admin")),

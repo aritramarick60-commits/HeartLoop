@@ -222,3 +222,148 @@ export interface CallSessionItem {
   ended_at: string | null;
   end_reason: string;
 }
+
+export interface PaymentOrderResponse {
+  id: string;
+  razorpay_order_id: string;
+  amount_paise: number;
+  currency: string;
+  status: string;
+  sandbox: boolean;
+  key_id: string;
+  sandbox_token?: string | null;
+}
+
+export interface PaymentVerifyRequest {
+  payment_id: string;
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+export interface PaymentVerifyResponse {
+  id: string;
+  status: string;
+  amount_paise: number;
+  currency: string;
+  verified_at: string | null;
+}
+
+export interface PaymentItem {
+  id: string;
+  razorpay_order_id?: string;
+  razorpay_payment_id?: string;
+  amount_paise: number;
+  currency: string;
+  status: string;
+  verified_at?: string | null;
+  created_at?: string;
+}
+
+export interface GroupCallParticipant {
+  id: string;
+  user_id: string;
+  display_name: string;
+  role: "host" | "participant" | "guest" | string;
+  status: "invited" | "joined" | "declined" | "left" | string;
+  consent_given: boolean;
+  joined_at: string | null;
+}
+
+export interface GroupCallRoom {
+  id: string;
+  title: string;
+  call_type: "video" | "audio";
+  host_id: string;
+  host_name: string;
+  status: "active" | "ended" | "expired" | string;
+  recording_allowed: boolean;
+  max_participants: number;
+  duration_minutes: number;
+  started_at: string | null;
+  expires_at: string | null;
+  remaining_seconds: number;
+  ended_at: string | null;
+  participants: GroupCallParticipant[];
+}
+
+export interface CreateGroupCallRequest {
+  payment_id: string;
+  title?: string;
+  call_type?: "video" | "audio";
+}
+
+export interface GroupCallsAdminMetrics {
+  total_rooms: number;
+  active_rooms: number;
+  total_verified_payments: number;
+  total_revenue_paise: number;
+}
+
+export function createPaymentOrder() {
+  return apiFetch<PaymentOrderResponse>("/payments/orders/", {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function verifyPayment(payload: PaymentVerifyRequest) {
+  return apiFetch<PaymentVerifyResponse>("/payments/verify/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listPayments() {
+  return apiFetch<PaymentItem[]>("/payments/");
+}
+
+export function listGroupCalls() {
+  return apiFetch<GroupCallRoom[]>("/group-calls/");
+}
+
+export function createGroupCall(payload: CreateGroupCallRequest) {
+  return apiFetch<GroupCallRoom>("/group-calls/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getGroupCall(roomId: string) {
+  return apiFetch<GroupCallRoom>(`/group-calls/${roomId}/`);
+}
+
+export function inviteToGroupCall(roomId: string, userId: string) {
+  return apiFetch<GroupCallRoom>(`/group-calls/${roomId}/invite/`, {
+    method: "POST",
+    body: JSON.stringify({ user_id: userId }),
+  });
+}
+
+export function joinGroupCall(roomId: string, consentGiven = true) {
+  return apiFetch<GroupCallRoom>(`/group-calls/${roomId}/join/`, {
+    method: "POST",
+    body: JSON.stringify({ consent_given: consentGiven }),
+  });
+}
+
+export function declineGroupCall(roomId: string) {
+  return apiFetch<GroupCallRoom>(`/group-calls/${roomId}/decline/`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function leaveGroupCall(roomId: string) {
+  return apiFetch<GroupCallRoom>(`/group-calls/${roomId}/leave/`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function endGroupCall(roomId: string) {
+  return apiFetch<GroupCallRoom>(`/group-calls/${roomId}/end/`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}

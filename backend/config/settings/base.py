@@ -13,6 +13,7 @@ env = environ.Env(
     DJANGO_ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
     CORS_ALLOWED_ORIGINS=(list, ["http://localhost:3000", "http://127.0.0.1:3000"]),
     AGE_VERIFICATION_PROVIDER=(str, "sandbox"),
+    RAZORPAY_SANDBOX=(bool, True),
 )
 
 # Load .env file if present
@@ -49,6 +50,8 @@ INSTALLED_APPS = [
     "apps.notifications",
     "apps.chat",
     "apps.calls",
+    "apps.payments",
+    "apps.group_calls",
 ]
 
 MIDDLEWARE = [
@@ -191,3 +194,9 @@ else:
 TURN_URLS = env.list("TURN_URLS", default=[])
 TURN_USERNAME = env("TURN_USERNAME", default="")
 TURN_CREDENTIAL = env("TURN_CREDENTIAL", default="")
+
+# Razorpay payments (one-time ₹5 / 30-min Group Connect; zero auto-renewal)
+RAZORPAY_SANDBOX = env("RAZORPAY_SANDBOX")
+RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="rzp_test_heartloop_sandbox")
+RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", default="heartloop_sandbox_secret_key")
+RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", default="heartloop_sandbox_webhook_secret")

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert, Users, IndianRupee } from "lucide-react";
 import { PageTransition, SkeletonCard } from "@/components/MotionPrimitives";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, GroupCallsAdminMetrics } from "@/lib/api";
 
 interface AnalyticsData {
   total_users: number;
@@ -12,6 +12,7 @@ interface AnalyticsData {
   active_matches: number;
   open_reports: number;
   active_suspensions: number;
+  group_calls?: GroupCallsAdminMetrics;
 }
 
 interface ReportItem {
@@ -104,14 +105,67 @@ export default function AdminPanelPage() {
         </div>
 
         {analytics && (
-          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {Object.entries(analytics).map(([key, val]) => (
-              <div key={key} className="glass-card rounded-2xl p-4">
-                <p className="text-[11px] uppercase text-slate-400">{key.replace(/_/g, " ")}</p>
-                <p className="mt-1 text-2xl font-bold text-pink-300">{val}</p>
+          <>
+            <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              {(
+                [
+                  ["total_users", analytics.total_users],
+                  ["verified_adults", analytics.verified_adults],
+                  ["pending_verifications", analytics.pending_verifications],
+                  ["active_matches", analytics.active_matches],
+                  ["open_reports", analytics.open_reports],
+                  ["active_suspensions", analytics.active_suspensions],
+                ] as const
+              ).map(([key, val]) => (
+                <div key={key} className="glass-card rounded-2xl p-4">
+                  <p className="text-[11px] uppercase text-slate-400">{key.replace(/_/g, " ")}</p>
+                  <p className="mt-1 text-2xl font-bold text-pink-300">{val}</p>
+                </div>
+              ))}
+            </div>
+
+            {analytics.group_calls && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Users size={16} className="text-pink-300" />
+                  <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
+                    Group Connect &amp; Payments
+                  </h2>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="glass-card rounded-2xl p-4">
+                    <p className="text-[11px] uppercase text-slate-400">Total Group Rooms</p>
+                    <p className="mt-1 text-2xl font-bold text-purple-300">
+                      {analytics.group_calls.total_rooms}
+                    </p>
+                  </div>
+                  <div className="glass-card rounded-2xl p-4">
+                    <p className="text-[11px] uppercase text-slate-400">Active Group Rooms</p>
+                    <p className="mt-1 text-2xl font-bold text-emerald-300">
+                      {analytics.group_calls.active_rooms}
+                    </p>
+                  </div>
+                  <div className="glass-card rounded-2xl p-4">
+                    <p className="text-[11px] uppercase text-slate-400">Verified Payments</p>
+                    <p className="mt-1 text-2xl font-bold text-pink-300">
+                      {analytics.group_calls.total_verified_payments}
+                    </p>
+                  </div>
+                  <div className="glass-card rounded-2xl p-4">
+                    <p className="flex items-center gap-1 text-[11px] uppercase text-slate-400">
+                      <IndianRupee size={12} /> Total Revenue
+                    </p>
+                    <p className="mt-1 text-2xl font-bold text-amber-300">
+                      ₹
+                      {(analytics.group_calls.total_revenue_paise / 100).toFixed(
+                        analytics.group_calls.total_revenue_paise % 100 === 0 ? 0 : 2
+                      )}
+                    </p>
+                  </div>
+                </div>
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
 
         <div className="grid gap-6 lg:grid-cols-2">

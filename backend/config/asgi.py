@@ -12,10 +12,13 @@ django_asgi_app = get_asgi_application()
 from apps.calls.routing import websocket_urlpatterns as call_ws_patterns  # noqa: E402
 from apps.chat.middleware import JWTAuthMiddleware  # noqa: E402
 from apps.chat.routing import websocket_urlpatterns as chat_ws_patterns  # noqa: E402
+from apps.group_calls.routing import websocket_urlpatterns as group_call_ws_patterns  # noqa: E402
 
 application = ProtocolTypeRouter(
     {
         "http": django_asgi_app,
-        "websocket": JWTAuthMiddleware(URLRouter(chat_ws_patterns + call_ws_patterns)),
+        "websocket": JWTAuthMiddleware(
+            URLRouter(chat_ws_patterns + call_ws_patterns + group_call_ws_patterns)
+        ),
     }
 )
