@@ -1,17 +1,17 @@
 services:
-  db:
+  postgres:
     image: postgres:16-alpine
     container_name: heartloop_postgres
     environment:
-      POSTGRES_DB: heartloop
-      POSTGRES_USER: heartloop
-      POSTGRES_PASSWORD: heartloop_dev_password
+      POSTGRES_DB: ${POSTGRES_DB:-heartloop}
+      POSTGRES_USER: ${POSTGRES_USER:-heartloop}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-heartloop_dev_password}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U heartloop"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-heartloop} -d ${POSTGRES_DB:-heartloop}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -21,11 +21,77 @@ services:
     container_name: heartloop_redis
     ports:
       - "6379:6379"
+    volumes:
+      - redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
       retries: 5
 
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: heartloop_backend
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DJANGO_ENV: ${DJANGO_ENV:-dev}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-False}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-change-me-in-production-at-least-50-chars-long}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+      DATABASE_URL: postgres://${POSTGRES_USER:-heartloop}:${POSTGRES_PASSWORD:-heartloop_dev_password}@postgres:5432/${POSTGRES_DB:-heartloop}
+      REDIS_URL: redis://redis:6379/0
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:-}
+      PRIVACY_HASH_SALT: ${PRIVACY_HASH_SALT:-heartloop-dev-privacy-salt}
+      AGE_VERIFICATION_PROVIDER: ${AGE_VERIFICATION_PROVIDER:-sandbox}
+      RAZORPAY_SANDBOX: ${RAZORPAY_SANDBOX:-True}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-rzp_test_heartloop_sandbox}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-heartloop_sandbox_secret_key}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-heartloop_sandbox_webhook_secret}
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             daphne -b 0.0.0.0 -p 8000 config.asgi:application"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+        NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:8000}
+    container_name: heartloop_web
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+      NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+
 volumes:
   postgres_data:
+  redis_data:

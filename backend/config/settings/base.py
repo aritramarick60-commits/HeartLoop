@@ -142,6 +142,8 @@ REST_FRAMEWORK = {
         "auth_register": "10/hour",
         "auth_login": "20/minute",
         "age_verify": "10/hour",
+        "payments": "20/hour",
+        "group_calls": "30/hour",
     },
     "DEFAULT_RENDERER_CLASSES": (
         "rest_framework.renderers.JSONRenderer",

@@ -6,11 +6,19 @@ from django.urls import include, path
 
 def health_check(_request):
     """Lightweight health probe for load balancers and local smoke tests."""
-    return JsonResponse({"status": "ok", "service": "heartloop-api", "phase": 1})
+    return JsonResponse(
+        {
+            "status": "ok",
+            "service": "heartloop-api",
+            "version": "1.0.0",
+            "phase": 7,
+        }
+    )
 
 
 urlpatterns = [
     path("health/", health_check, name="health-check"),
+    path("api/v1/health/", health_check, name="api-health-check"),
     path("admin/", admin.site.urls),
     path("api/v1/auth/", include("apps.accounts.urls")),
     path("api/v1/verification/", include("apps.verification.urls")),
